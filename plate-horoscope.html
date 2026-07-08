@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plate & Planets — Vehicle Numerology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0b0b12;
+    --night2:#14141f;
+    --plate:#f6f2e7;
+    --plate-border:#1a1a1f;
+    --ink:#17171c;
+    --gold:#d1a13d;
+    --violet:#8a6fb8;
+    --jade:#4a8c82;
+    --crimson:#b3524f;
+    --muted:#9a97a8;
+    --silver:#c9cdd6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.5) 0, transparent 50%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,.4) 0, transparent 50%),
+      radial-gradient(1.5px 1.5px at 60% 70%, rgba(255,255,255,.35) 0, transparent 50%),
+      radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,.4) 0, transparent 50%),
+      radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,.3) 0, transparent 50%),
+      radial-gradient(1px 1px at 45% 35%, rgba(255,255,255,.4) 0, transparent 50%),
+      linear-gradient(180deg, var(--night) 0%, var(--night2) 100%);
+    color:var(--plate);
+    font-family:'Cormorant Garamond', serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:48px 20px 80px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    width:100%;
+    max-width:640px;
+    margin-bottom:36px;
+  }
+  h1{
+    font-family:'Oswald', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px, 5vw, 44px);
+    text-align:center;
+    letter-spacing:.01em;
+    margin:0 0 8px;
+    max-width:640px;
+  }
+  h1 span{color:var(--gold);}
+  .sub{
+    font-size:19px;
+    font-style:italic;
+    color:var(--muted);
+    text-align:center;
+    max-width:460px;
+    margin:0 0 40px;
+    line-height:1.5;
+  }
+
+  .stage{width:100%; max-width:520px; display:flex; flex-direction:column; align-items:center;}
+
+  /* --- the plate --- */
+  .plate{
+    position:relative;
+    width:100%;
+    background:var(--plate);
+    border:3px solid var(--plate-border);
+    border-radius:10px;
+    padding:22px 24px;
+    box-shadow: 0 0 0 3px rgba(0,0,0,.15) inset, 0 12px 30px rgba(0,0,0,.45);
+    transform-origin:center;
+    transition: box-shadow .5s ease;
+  }
+  .plate::before, .plate::after{
+    content:"";
+    position:absolute;
+    width:10px; height:10px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #8b8b8b, #2a2a2a);
+    top:8px;
+  }
+  .plate::before{left:8px;}
+  .plate::after{right:8px;}
+  .plate-code{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:#6b6858;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .plate input{
+    width:100%;
+    font-family:'Oswald', sans-serif;
+    font-weight:700;
+    font-size:clamp(22px, 6vw, 34px);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    background:transparent;
+    border:none;
+    color:var(--ink);
+    outline:none;
+    padding:2px 0;
+  }
+  .plate input::placeholder{color:#b9b4a2;}
+  .plate.scanning{
+    animation: scanpulse .9s ease;
+  }
+  @keyframes scanpulse{
+    0%{ box-shadow: 0 0 0 3px rgba(0,0,0,.15) inset, 0 12px 30px rgba(0,0,0,.45); }
+    40%{ box-shadow: 0 0 0 3px rgba(209,161,61,.5) inset, 0 0 40px 6px rgba(209,161,61,.5); transform: rotateZ(-.6deg); }
+    70%{ transform: rotateZ(.5deg); }
+    100%{ box-shadow: 0 0 0 3px rgba(0,0,0,.15) inset, 0 12px 30px rgba(0,0,0,.45); transform:rotateZ(0);}
+  }
+
+  .go-btn{
+    margin-top:18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    background:var(--gold);
+    color:#1c1607;
+    border:none;
+    padding:14px 26px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:transform .15s ease, background .2s ease;
+  }
+  .go-btn:hover{background:#e2b654;}
+  .go-btn:active{transform:scale(.97);}
+  .go-btn:focus-visible, input:focus-visible, .reset-link:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:3px;
+  }
+  .error{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--crimson);
+    margin-top:10px;
+    min-height:16px;
+  }
+
+  /* --- result card --- */
+  .result{
+    width:100%;
+    margin-top:34px;
+    opacity:0;
+    transform:translateY(14px);
+    max-height:0;
+    overflow:hidden;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .result.show{
+    opacity:1;
+    transform:translateY(0);
+    max-height:2000px;
+  }
+  .ring-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:18px;
+  }
+  .ring{
+    position:relative;
+    width:150px; height:150px;
+  }
+  .ring .glyphs{
+    position:absolute; inset:0;
+    animation: spin 40s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ring .glyphs{ animation:none; }
+    .plate.scanning{ animation:none; }
+  }
+  .ring .glyphs span{
+    position:absolute;
+    left:50%; top:50%;
+    font-size:14px;
+    color:var(--gold);
+    opacity:.7;
+    transform-origin:0 0;
+  }
+  @keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .ring .core{
+    position:absolute;
+    inset:18px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #2a2438, #16121f 70%);
+    border:1px solid rgba(209,161,61,.4);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+  }
+  .core .num{
+    font-family:'Oswald', sans-serif;
+    font-weight:700;
+    font-size:38px;
+    color:var(--gold);
+    line-height:1;
+  }
+  .core .planet{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--silver);
+    margin-top:4px;
+  }
+
+  .headline{
+    text-align:center;
+    font-size:22px;
+    font-style:italic;
+    color:var(--plate);
+    max-width:440px;
+    margin:0 auto 22px;
+    line-height:1.5;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .card{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .card .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .card .value{
+    font-size:18px;
+    color:var(--plate);
+  }
+  .swatch{
+    display:inline-block;
+    width:12px; height:12px;
+    border-radius:50%;
+    margin-right:7px;
+    vertical-align:middle;
+    box-shadow:0 0 6px rgba(255,255,255,.2);
+  }
+  .quirk{
+    font-size:16px;
+    font-style:italic;
+    color:var(--muted);
+    text-align:center;
+    margin-bottom:20px;
+  }
+  .life{
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(209,161,61,.3);
+    border-radius:12px;
+    padding:20px 22px;
+    margin-bottom:22px;
+  }
+  .life .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+  .life p{
+    font-size:19px;
+    line-height:1.6;
+    margin:0;
+    color:var(--plate);
+  }
+  .breakdown{
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(74,140,130,.4);
+    border-radius:12px;
+    padding:20px 22px;
+    margin-bottom:22px;
+  }
+  .breakdown .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--jade);
+    margin-bottom:12px;
+  }
+  .calc-line{
+    font-family:'JetBrains Mono', monospace;
+    font-size:16px;
+    color:var(--plate);
+    margin-bottom:6px;
+  }
+  .calc-line .eq{ color:var(--gold); }
+  .calc-final{
+    font-family:'JetBrains Mono', monospace;
+    font-size:16px;
+    color:var(--gold);
+    margin:10px 0 14px;
+  }
+  .notes{
+    list-style:none;
+    margin:0; padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .notes li{
+    font-size:16px;
+    line-height:1.5;
+    padding-left:16px;
+    position:relative;
+  }
+  .notes li::before{
+    content:"✦";
+    position:absolute;
+    left:0;
+    color:var(--jade);
+    font-size:11px;
+    top:5px;
+  }
+  .forecast{
+    background:rgba(209,161,61,.08);
+    border:1px solid rgba(209,161,61,.25);
+    border-radius:10px;
+    padding:16px 18px;
+    font-size:17px;
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .reset-row{ text-align:center; }
+  .reset-link{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    background:none;
+    border:none;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  .disclaimer{
+    margin-top:56px;
+    max-width:480px;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    line-height:1.6;
+    color:#5f5c6d;
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">
+    <span>PLATE &amp; PLANETS</span>
+    <span>FOR ENTERTAINMENT ONLY</span>
+  </div>
+
+  <h1>What does your <span>plate</span> say about your driving?</h1>
+  <p class="sub">Type in your car or bike's registration number. We'll turn its digits and letters into a numerology reading for your ride — plus a lifelong influence that stays with you well beyond the driver's seat.</p>
+
+  <div class="stage">
+    <div class="plate" id="plate">
+      <div class="plate-code">REG. NO.</div>
+      <input id="plateInput" type="text" maxlength="14" placeholder="RJ 14 AB 1234" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="go-btn" id="goBtn">Read the Signs ✦</button>
+    <div class="error" id="errorMsg"></div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <p class="disclaimer">This is a numerology-flavored bit of fun built from the letters and digits in your plate number — not astrology, not a DMV service, and not a scientific method. Drive safe regardless of what your number says.</p>
+
+<script>
+const DATA = {
+  1: {planet:"Sun · Surya", symbol:"☉", color:{name:"Sunrise Amber", hex:"#e8a33d"},
+      headline:"Born to be first off the line. You dislike being stuck behind slow traffic and always find the fastest lane.",
+      strength:"Confident overtaking instinct — the natural leader of any convoy.",
+      quirk:"Signature style: always the first to notice a shortcut nobody else spotted.",
+      life:"Across a lifetime, number 1 brings natural leadership. People tend to look to you first when a decision needs making, and that quiet confidence carries you into positions of trust at work and at home.",
+      day:"Sunday", charm:"A small bell on the mirror", compat:[3,9]},
+  2: {planet:"Moon · Chandra", symbol:"☽", color:{name:"Moonlit Silver", hex:"#c9cdd6"},
+      headline:"A calm, steady driver who reads the road's mood before making a move. Great for night drives.",
+      strength:"An instinctive sense for shortcuts and open parking spots.",
+      quirk:"Signature style: always finds the perfect playlist for the moment.",
+      life:"Number 2 nurtures patience and intuition throughout life. You become the person others trust to stay calm when plans change, and that steadiness deepens your closest relationships over the years.",
+      day:"Monday", charm:"A soft pastel seat cover", compat:[7,9]},
+  3: {planet:"Jupiter · Guru", symbol:"♃", color:{name:"Temple Gold", hex:"#d1a13d"},
+      headline:"The philosopher of the front seat — generous with lifts and always good company on the road.",
+      strength:"A natural navigator who remembers routes from years back.",
+      quirk:"Signature style: always has snacks ready to share on any trip.",
+      life:"Number 3 brings generosity and wisdom that grows richer with age. Over time you become the storyteller and guide people turn to, and your optimism has a way of lifting everyone around you.",
+      day:"Thursday", charm:"A small dashboard idol or sticker", compat:[6,9]},
+  4: {planet:"Rahu", symbol:"☊", color:{name:"Storm Grey", hex:"#5b6470"},
+      headline:"Unpredictable and quick-thinking — you take the detour nobody else considers, and it usually works out.",
+      strength:"Handles a surprise pothole or diversion like a pro.",
+      quirk:"Signature style: turns any detour into a shortcut only you know about.",
+      life:"Number 4 sharpens quick thinking for life. You handle sudden changes at work and at home with surprising ease, and that adaptability tends to open doors that catch others off guard.",
+      day:"Saturday", charm:"A small mirror charm for good luck on the road", compat:[5,8]},
+  5: {planet:"Mercury · Budh", symbol:"☿", color:{name:"Fresh Emerald", hex:"#4a8c82"},
+      headline:"Chatty, curious, always switching lanes and playlists. A great multitasker behind the wheel.",
+      strength:"Quick reflexes and sharp small talk at the toll booth.",
+      quirk:"Signature style: keeps the GPS company with a running commentary.",
+      life:"Number 5 keeps you endlessly curious. A lifelong love of learning and conversation keeps you young at heart, and your adaptability means you rarely stay stuck in one place for long.",
+      day:"Wednesday", charm:"A notepad for red-light ideas", compat:[1,6]},
+  6: {planet:"Venus · Shukra", symbol:"♀", color:{name:"Rosewood", hex:"#a8697a"},
+      headline:"Your ride is always spotless, scented, and photo-ready. Comfort over speed, always.",
+      strength:"An eye for design — the best-decorated dashboard in the lot.",
+      quirk:"Signature style: keeps the ride so clean it could star in a magazine.",
+      life:"Number 6 cultivates a natural sense of harmony and care for life. Your home and relationships tend to feel unusually warm and well-tended, and people often describe you as the heart of the family.",
+      day:"Friday", charm:"A subtle, not overpowering, air freshener", compat:[3,9]},
+  7: {planet:"Ketu", symbol:"☋", color:{name:"Deep Indigo", hex:"#6a5fa0"},
+      headline:"A quiet, thoughtful driver who prefers empty roads and long thinking-drives over traffic chatter.",
+      strength:"Rarely rattled by traffic — red lights are just short meditation breaks.",
+      quirk:"Signature style: finds peace on the quietest routes.",
+      life:"Number 7 deepens with reflection over a lifetime. You develop a steady inner calm that others find genuinely reassuring, and that wisdom tends to grow more valuable with every passing year.",
+      day:"Tuesday", charm:"A small compass or thread on the mirror", compat:[2,4]},
+  8: {planet:"Saturn · Shani", symbol:"♄", color:{name:"Graphite Black", hex:"#3a3a44"},
+      headline:"Disciplined and punctual — your service records are, frankly, immaculate.",
+      strength:"Reliable for the long haul; treats the vehicle like a lifelong partner.",
+      quirk:"Signature style: keeps every service record spotless.",
+      life:"Number 8 rewards discipline over a lifetime. Steady, patient effort tends to compound into lasting stability, and the respect you earn along the way rarely fades.",
+      day:"Saturday", charm:"A small steel keychain", compat:[4,5]},
+  9: {planet:"Mars · Mangal", symbol:"♂", color:{name:"Racing Crimson", hex:"#b3524f"},
+      headline:"Bold and energetic — always ready for a race, even if it's just to beat the signal turning green.",
+      strength:"Fearless in traffic, thrives on a tight parking maneuver.",
+      quirk:"Signature style: always first off the line when the signal turns green.",
+      life:"Number 9 fuels lifelong courage. You tend to take on challenges others hesitate over, and that fearlessness has a way of turning into some of your proudest achievements over time.",
+      day:"Tuesday", charm:"A red thread near the number plate", compat:[1,3]},
+};
+
+const FORECASTS = [
+  "Today, {planet} favors smooth signals — expect more green lights than red.",
+  "{planet}'s energy today is best spent double-checking your mirrors before reversing.",
+  "A good day to top up fuel and tyre air — {planet} says small maintenance saves a big detour.",
+  "Short trips beat long highway runs today, according to {planet}.",
+  "{planet} suggests today is lucky for finding that perfect parking spot on the first try.",
+  "Keep the horn gentle today — {planet}'s advice is patience over speed.",
+  "A great day to clean the ride; {planet} rewards a tidy dashboard with a smoother commute.",
+  "{planet} hints today's traffic will test your patience, but you'll still arrive right on time."
+];
+
+function pythagoreanValue(ch){
+  const code = ch.toUpperCase().charCodeAt(0) - 65; // A=0
+  return (code % 9) + 1;
+}
+
+function reduceToSingleDigit(n){
+  while(n > 9){
+    n = String(n).split("").reduce((a,d)=>a+parseInt(d,10),0);
+  }
+  return n;
+}
+
+function findRun(digitsArr){
+  let bestUp=[digitsArr[0]], curUp=[digitsArr[0]];
+  let bestDown=[digitsArr[0]], curDown=[digitsArr[0]];
+  for(let i=1;i<digitsArr.length;i++){
+    if(digitsArr[i] === digitsArr[i-1] + 1){ curUp.push(digitsArr[i]); if(curUp.length > bestUp.length) bestUp = curUp.slice(); }
+    else curUp = [digitsArr[i]];
+    if(digitsArr[i] === digitsArr[i-1] - 1){ curDown.push(digitsArr[i]); if(curDown.length > bestDown.length) bestDown = curDown.slice(); }
+    else curDown = [digitsArr[i]];
+  }
+  if(bestUp.length >= 3) return {type:"ascending", seq:bestUp};
+  if(bestDown.length >= 3) return {type:"descending", seq:bestDown};
+  return null;
+}
+
+function reductionChain(addends, formatFirstLine){
+  // addends: array of numbers to sum first, formatFirstLine: array of strings for display of the first line's terms
+  let steps = [];
+  let seq = addends.slice();
+  let labels = formatFirstLine;
+  while(seq.length > 1){
+    const sum = seq.reduce((a,b)=>a+b,0);
+    steps.push({ expr: labels.join(" + "), result: sum });
+    seq = String(sum).split("").map(Number);
+    labels = seq.map(String);
+  }
+  return { steps, final: seq[0] };
+}
+
+function analyzePlate(raw){
+  const tokens = raw.match(/[A-Za-z]+|[0-9]+/g);
+  if(!tokens) return null;
+  const digitTokens = tokens.filter(t => /^[0-9]+$/.test(t));
+
+  if(digitTokens.length){
+    const core = digitTokens[digitTokens.length - 1]; // the trailing digit block — usually the vehicle's unique number
+    const digits = core.split("").map(Number);
+    const { steps, final } = reductionChain(digits, digits.map(String));
+
+    const uniqueDigits = [...new Set(digits)];
+    const multiplesInfo = uniqueDigits
+      .filter(d => d !== 0 && d % 3 === 0)
+      .sort((a,b)=>a-b)
+      .map(d => `${d} = 3 × ${d/3}`);
+
+    const angelTrio = [3,6,9].every(d => digits.includes(d));
+
+    const freq = {};
+    digits.forEach(d => freq[d] = (freq[d]||0) + 1);
+    const repeated = Object.keys(freq).filter(k => freq[k] > 1).map(Number);
+
+    const palindrome = core.length > 1 && core === core.split("").reverse().join("");
+    const run = digits.length >= 3 ? findRun(digits) : null;
+
+    let halfNote = null;
+    if(core.length >= 4 && core.length % 2 === 0){
+      const mid = core.length / 2;
+      const firstHalf = parseInt(core.slice(0, mid), 10);
+      const secondHalf = parseInt(core.slice(mid), 10);
+      const diff = secondHalf - firstHalf;
+      if(diff !== 0) halfNote = { firstHalf, secondHalf, diff };
+    }
+
+    return {
+      core, steps, mulank: final, compound: steps[0] ? steps[0].result : final,
+      multiplesInfo, angelTrio, repeated, palindrome, run, halfNote, isLetterFallback:false
+    };
+  }
+
+  // fallback: no digits anywhere on the plate — use letter values instead
+  const letters = raw.match(/[A-Za-z]/g);
+  if(!letters) return null;
+  const values = letters.map(pythagoreanValue);
+  const firstLineLabels = letters.map((l,i) => `${l.toUpperCase()}(${values[i]})`);
+  const { steps, final } = reductionChain(values, firstLineLabels);
+
+  return {
+    core: letters.join("").toUpperCase(), steps, mulank: final,
+    compound: steps[0] ? steps[0].result : final,
+    multiplesInfo:[], angelTrio:false, repeated:[], palindrome:false, run:null, isLetterFallback:true
+  };
+}
+
+const plate = document.getElementById('plate');
+const input = document.getElementById('plateInput');
+const goBtn = document.getElementById('goBtn');
+const errorMsg = document.getElementById('errorMsg');
+const resultEl = document.getElementById('result');
+
+function buildResult(analysis, raw){
+  const d = DATA[analysis.mulank];
+  const today = new Date();
+  const idx = (analysis.mulank * 7 + today.getDate()) % FORECASTS.length;
+  const forecast = FORECASTS[idx].replace("{planet}", d.planet.split(" ")[0]);
+
+  const glyphOrder = ["☉","☽","♃","☊","☿","♀","☋","♄","♂"];
+  const glyphSpans = glyphOrder.map((g,i)=>{
+    const angle = (360/glyphOrder.length) * i;
+    return `<span style="transform: rotate(${angle}deg) translate(66px) rotate(${-angle}deg);">${g}</span>`;
+  }).join("");
+
+  const calcLines = analysis.steps.map(s =>
+    `<div class="calc-line">${s.expr} <span class="eq">=</span> ${s.result}</div>`
+  ).join("");
+
+  const notes = [];
+  if(!analysis.isLetterFallback){
+    if(analysis.multiplesInfo.length){
+      notes.push(`${analysis.multiplesInfo.join(", ")} — every multiple of 3 in your number ties back to the same root.`);
+    }
+    if(analysis.angelTrio){
+      notes.push(`3, 6, and 9 all appear in ${analysis.core} — this trio is often nicknamed an angel number, linked to creativity (3), harmony (6), and completion (9).`);
+    }
+    if(analysis.repeated.length){
+      notes.push(`The digit ${analysis.repeated.join(" and ")} repeats in ${analysis.core} — a little echo that numerology reads as reinforced energy.`);
+    }
+    if(analysis.palindrome){
+      notes.push(`${analysis.core} reads the same forwards and backwards — a palindrome, seen as a sign of balance.`);
+    }
+    if(analysis.run){
+      notes.push(`${analysis.core} carries a running ${analysis.run.type} sequence (${analysis.run.seq.join("")}) — read as a sign of steady momentum.`);
+    }
+    if(analysis.mulank === 3 || analysis.mulank === 6 || analysis.mulank === 9){
+      let divNote = `Because your digits reduce all the way down to ${analysis.mulank}, a multiple of 3, the number ${analysis.core} is evenly divisible by 3 — the real reason 3, 6, and 9 show up so often in numbers like this.`;
+      if(analysis.mulank === 9) divNote += ` It's divisible by 9 too.`;
+      notes.push(divNote);
+    }
+    if(analysis.halfNote){
+      const { firstHalf, secondHalf, diff } = analysis.halfNote;
+      const sign = diff > 0 ? "+" : "-";
+      notes.push(`Split ${analysis.core} down the middle and there's a quiet echo: ${secondHalf} is just ${firstHalf} ${sign} ${Math.abs(diff)}.`);
+    }
+  }
+  const notesHtml = notes.length ? `<ul class="notes">${notes.map(n=>`<li>${n}</li>`).join("")}</ul>` : "";
+
+  resultEl.innerHTML = `
+    <div class="ring-wrap">
+      <div class="ring">
+        <div class="glyphs">${glyphSpans}</div>
+        <div class="core">
+          <div class="num">${analysis.mulank}</div>
+          <div class="planet">${d.symbol} ${d.planet}</div>
+        </div>
+      </div>
+    </div>
+    <p class="headline">${d.headline}</p>
+    <div class="breakdown">
+      <div class="label">Number Breakdown · ${analysis.core}</div>
+      ${calcLines}
+      <div class="calc-final">Your lucky number is ${analysis.mulank}</div>
+      ${notesHtml}
+    </div>
+    <div class="life">
+      <div class="label">Lifelong Influence</div>
+      <p>${d.life}</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="label">Strength on the road</div>
+        <div class="value">${d.strength}</div>
+      </div>
+      <div class="card">
+        <div class="label">Lucky day for a drive</div>
+        <div class="value">${d.day}</div>
+      </div>
+      <div class="card">
+        <div class="label">Lucky colour</div>
+        <div class="value"><span class="swatch" style="background:${d.color.hex}"></span>${d.color.name}</div>
+      </div>
+      <div class="card">
+        <div class="label">Lucky charm</div>
+        <div class="value">${d.charm}</div>
+      </div>
+      <div class="card">
+        <div class="label">Cosmic sum</div>
+        <div class="value">${analysis.compound} → ${analysis.mulank}</div>
+      </div>
+      <div class="card">
+        <div class="label">Compatible plates ending in</div>
+        <div class="value">${d.compat.join(" or ")}</div>
+      </div>
+    </div>
+    <p class="quirk">${d.quirk}</p>
+    <div class="forecast">${forecast}</div>
+    <div class="reset-row"><button class="reset-link" id="resetLink">Scan another plate</button></div>
+  `;
+  document.getElementById('resetLink').addEventListener('click', ()=>{
+    resultEl.classList.remove('show');
+    input.value = "";
+    input.focus();
+    errorMsg.textContent = "";
+  });
+}
+
+function readPlate(){
+  const raw = input.value.trim();
+  const analysis = analyzePlate(raw);
+  if(!analysis){
+    errorMsg.textContent = "Enter at least one letter or number from your plate.";
+    return;
+  }
+  errorMsg.textContent = "";
+  plate.classList.remove('scanning');
+  void plate.offsetWidth; // restart animation
+  plate.classList.add('scanning');
+  resultEl.classList.remove('show');
+
+  setTimeout(()=>{
+    buildResult(analysis, raw);
+    resultEl.classList.add('show');
+  }, 700);
+}
+
+goBtn.addEventListener('click', readPlate);
+input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') readPlate(); });
+</script>
+</body>
+</html>
